@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="dia-rim" x1="15" y1="8" x2="105" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#EFF6FF"/>
+      <stop offset="45%" stop-color="#60A5FA"/>
+      <stop offset="100%" stop-color="#1D4ED8"/>
+    </linearGradient>
+    <radialGradient id="dia-halo" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#60A5FA" stop-opacity="0.32"/>
+      <stop offset="100%" stop-color="#080A0F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="dia-top" x1="60" y1="22" x2="60" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#60A5FA"/>
+    </linearGradient>
+    <linearGradient id="dia-bottom" x1="60" y1="60" x2="60" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="100%" stop-color="#1E3A8A"/>
+    </linearGradient>
+  </defs>
+  <!-- Refractive thin halo -->
+  <circle cx="60" cy="60" r="53" stroke="rgba(96,165,250,0.28)" stroke-width="1"/>
+  <circle cx="60" cy="60" r="49" fill="url(#dia-halo)"/>
+  <!-- Outer isometric prism -->
+  <polygon points="60,8 104,34 104,86 60,112 16,86 16,34" fill="#080A0F" stroke="url(#dia-rim)" stroke-width="2.4"/>
+  <polygon points="60,16 97,38 97,82 60,104 23,82 23,38" fill="#0B111E" stroke="rgba(147,197,253,0.42)" stroke-width="1"/>
+  <!-- Refractive facets -->
+  <polygon points="60,22 88,60 60,98 32,60" fill="#080A0F" stroke="#93C5FD" stroke-width="1.5"/>
+  <polygon points="60,22 88,60 60,60" fill="url(#dia-top)" fill-opacity="0.92"/>
+  <polygon points="60,22 32,60 60,60" fill="#DBEAFE" fill-opacity="0.88"/>
+  <polygon points="32,60 60,60 60,98" fill="url(#dia-bottom)"/>
+  <polygon points="88,60 60,60 60,98" fill="#2563EB"/>
+  <!-- Inner geometric cut -->
+  <polygon points="60,40 74,60 60,80 46,60" fill="#080A0F" stroke="#EFF6FF" stroke-width="1.2"/>
+  <polygon points="60,48 68,60 60,72 52,60" fill="#93C5FD"/>
+  <!-- Orbital ticks -->
+  <path d="M60 8V22M60 98V112M16 34L32 60M104 34L88 60M16 86L32 60M104 86L88 60" stroke="rgba(191,219,254,0.4)" stroke-width="1"/>
+</svg>

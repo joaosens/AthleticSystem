@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="gold-rim" x1="14" y1="10" x2="106" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF08A"/>
+      <stop offset="45%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#92400E"/>
+    </linearGradient>
+    <radialGradient id="gold-glow" cx="50%" cy="48%" r="50%">
+      <stop offset="0%" stop-color="#FBBF24" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#080A0F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="gold-chev" x1="60" y1="30" x2="60" y2="90" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FEF9C3"/>
+      <stop offset="50%" stop-color="#FBBF24"/>
+      <stop offset="100%" stop-color="#B45309"/>
+    </linearGradient>
+  </defs>
+  <!-- Sovereign prism outer ring -->
+  <polygon points="60,8 96,24 112,60 96,96 60,112 24,96 8,60 24,24" fill="#080A0F" stroke="url(#gold-rim)" stroke-width="2.5"/>
+  <circle cx="60" cy="60" r="44" fill="url(#gold-glow)"/>
+  <polygon points="60,16 90,30 104,60 90,90 60,104 30,90 16,60 30,30" fill="#10141D" stroke="rgba(251,191,36,0.45)" stroke-width="1.2"/>
+  <!-- Precision inner ring & reticle marks -->
+  <circle cx="60" cy="60" r="34" stroke="rgba(254,240,138,0.28)" stroke-width="1" stroke-dasharray="6 4"/>
+  <path d="M60 8V16M112 60H104M60 112V104M8 60H16" stroke="#FEF08A" stroke-width="1.5"/>
+  <!-- Triple ascending sovereign chevron -->
+  <path d="M44 50L60 33L76 50L71 54.5L60 42.5L49 54.5L44 50Z" fill="url(#gold-chev)"/>
+  <path d="M42 63L60 44L78 63L73 67.5L60 53.5L47 67.5L42 63Z" fill="url(#gold-chev)"/>
+  <path d="M40 76L60 55L80 76L75 80.5L60 64.5L45 80.5L40 76Z" fill="url(#gold-chev)"/>
+  <polygon points="60,76 66,82 60,88 54,82" fill="#FEF08A"/>
+</svg>

@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="silver-rim" x1="16" y1="12" x2="104" y2="108" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="48%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#475569"/>
+    </linearGradient>
+    <linearGradient id="silver-body" x1="60" y1="16" x2="60" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#1A2230"/>
+      <stop offset="100%" stop-color="#080A0F"/>
+    </linearGradient>
+    <linearGradient id="silver-chev" x1="38" y1="36" x2="82" y2="82" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="50%" stop-color="#CBD5E1"/>
+      <stop offset="100%" stop-color="#64748B"/>
+    </linearGradient>
+  </defs>
+  <!-- Faceted octagon chassis -->
+  <polygon points="41,12 79,12 108,41 108,79 79,108 41,108 12,79 12,41" fill="#080A0F" stroke="url(#silver-rim)" stroke-width="2.5"/>
+  <polygon points="44,19 76,19 101,44 101,76 76,101 44,101 19,76 19,44" fill="url(#silver-body)" stroke="rgba(226,232,240,0.35)" stroke-width="1"/>
+  <!-- Specular bevel lines -->
+  <path d="M41 12L44 19M79 12L76 19M108 41L101 44M108 79L101 76M79 108L76 101M41 108L44 101M12 79L19 76M12 41L19 44" stroke="#F8FAFC" stroke-width="1" stroke-opacity="0.65"/>
+  <!-- Inner diamond frame -->
+  <polygon points="60,26 92,60 60,94 28,60" fill="#0B0F17" stroke="rgba(203,213,225,0.35)" stroke-width="1.2"/>
+  <!-- Dual precision chevrons -->
+  <path d="M43 57L60 39L77 57L71.5 62L60 49.5L48.5 62L43 57Z" fill="url(#silver-chev)"/>
+  <path d="M43 72L60 54L77 72L71.5 77L60 64.5L48.5 77L43 72Z" fill="url(#silver-chev)" fill-opacity="0.88"/>
+  <circle cx="60" cy="83" r="2.6" fill="#F8FAFC"/>
+</svg>

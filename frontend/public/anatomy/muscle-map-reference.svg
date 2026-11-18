@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" fill="none">
+  <defs>
+    <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(56,189,248,0.06)" stroke-width="0.75"/>
+    </pattern>
+  </defs>
+  <rect width="640" height="420" fill="url(#grid)"/>
+
+  <!-- ANTERIOR (FRONT) SILHOUETTE & MUSCLE ZONES -->
+  <g stroke="#1E293B" stroke-width="1.35" stroke-linejoin="round">
+    <!-- Head & Neck -->
+    <ellipse cx="165" cy="48" rx="18" ry="22" fill="rgba(16,20,29,0.75)" stroke="#334155"/>
+    <path d="M155 68 L152 84 L178 84 L175 68 Z" fill="rgba(16,20,29,0.75)" stroke="#334155"/>
+    <!-- Shoulders (Deltoids) -->
+    <path d="M152 84 L118 92 C108 97 104 114 109 128 L125 124 L132 98 Z" fill="rgba(56,189,248,0.10)" stroke="#38BDF8"/>
+    <path d="M178 84 L212 92 C222 97 226 114 221 128 L205 124 L198 98 Z" fill="rgba(56,189,248,0.10)" stroke="#38BDF8"/>
+    <!-- Pectorals -->
+    <path d="M132 98 L164 102 L164 132 C148 134 134 128 128 118 Z" fill="rgba(56,189,248,0.14)" stroke="#38BDF8"/>
+    <path d="M198 98 L166 102 L166 132 C182 134 196 128 202 118 Z" fill="rgba(56,189,248,0.14)" stroke="#38BDF8"/>
+    <!-- Biceps / Arms -->
+    <path d="M109 128 L100 166 L116 170 L125 130 Z" fill="rgba(56,189,248,0.08)" stroke="#38BDF8"/>
+    <path d="M221 128 L230 166 L214 170 L205 130 Z" fill="rgba(56,189,248,0.08)" stroke="#38BDF8"/>
+    <path d="M100 168 L90 212 L103 216 L114 172 Z" fill="rgba(16,20,29,0.75)" stroke="#334155"/>
+    <path d="M230 168 L240 212 L227 216 L216 172 Z" fill="rgba(16,20,29,0.75)" stroke="#334155"/>
+    <!-- Core / Abs -->
+    <path d="M136 134 L194 134 L189 206 L165 214 L141 206 Z" fill="rgba(56,189,248,0.08)" stroke="#38BDF8"/>
+    <line x1="165" y1="136" x2="165" y2="210" stroke="rgba(56,189,248,0.45)"/>
+    <line x1="143" y1="156" x2="187" y2="156" stroke="rgba(56,189,248,0.35)"/>
+    <line x1="145" y1="178" x2="185" y2="178" stroke="rgba(56,189,248,0.35)"/>
+    <!-- Quadriceps -->
+    <path d="M135 212 L162 218 L158 302 L134 300 C128 270 128 238 135 212 Z" fill="rgba(56,189,248,0.12)" stroke="#38BDF8"/>
+    <path d="M195 212 L168 218 L172 302 L196 300 C202 270 202 238 195 212 Z" fill="rgba(56,189,248,0.12)" stroke="#38BDF8"/>
+    <!-- Calves / Lower Legs -->
+    <path d="M136 306 L156 306 L152 384 L138 384 Z" fill="rgba(56,189,248,0.07)" stroke="#334155"/>
+    <path d="M194 306 L174 306 L178 384 L192 384 Z" fill="rgba(56,189,248,0.07)" stroke="#334155"/>
+  </g>
+
+  <!-- POSTERIOR (BACK) SILHOUETTE & MUSCLE ZONES -->
+  <g stroke="#1E293B" stroke-width="1.35" stroke-linejoin="round">
+    <!-- Head & Traps -->
+    <ellipse cx="475" cy="48" rx="18" ry="22" fill="rgba(16,20,29,0.75)" stroke="#334155"/>
+    <path d="M460 68 L440 88 L475 112 L510 88 L490 68 Z" fill="rgba(56,189,248,0.10)" stroke="#38BDF8"/>
+    <!-- Rear Deltoids -->
+    <path d="M440 88 L422 96 C416 105 416 118 421 128 L438 122 Z" fill="rgba(56,189,248,0.10)" stroke="#38BDF8"/>
+    <path d="M510 88 L528 96 C534 105 534 118 529 128 L512 122 Z" fill="rgba(56,189,248,0.10)" stroke="#38BDF8"/>
+    <!-- Lats / Back -->
+    <path d="M438 98 L475 114 L475 178 L448 168 L436 126 Z" fill="rgba(56,189,248,0.15)" stroke="#38BDF8"/>
+    <path d="M512 98 L475 114 L475 178 L502 168 L514 126 Z" fill="rgba(56,189,248,0.15)" stroke="#38BDF8"/>
+    <!-- Triceps / Arms -->
+    <path d="M421 128 L412 166 L428 170 L437 130 Z" fill="rgba(56,189,248,0.09)" stroke="#38BDF8"/>
+    <path d="M529 128 L538 166 L522 170 L513 130 Z" fill="rgba(56,189,248,0.09)" stroke="#38BDF8"/>
+    <path d="M412 168 L402 212 L415 216 L426 172 Z" fill="rgba(16,20,29,0.75)" stroke="#334155"/>
+    <path d="M538 168 L548 212 L535 216 L524 172 Z" fill="rgba(16,20,29,0.75)" stroke="#334155"/>
+    <!-- Glutes & Hamstrings -->
+    <path d="M446 182 L474 182 L474 228 L442 224 C438 208 440 194 446 182 Z" fill="rgba(56,189,248,0.11)" stroke="#38BDF8"/>
+    <path d="M504 182 L476 182 L476 228 L508 224 C512 208 510 194 504 182 Z" fill="rgba(56,189,248,0.11)" stroke="#38BDF8"/>
+    <path d="M444 228 L472 232 L468 302 L446 300 Z" fill="rgba(56,189,248,0.10)" stroke="#38BDF8"/>
+    <path d="M506 228 L478 232 L482 302 L504 300 Z" fill="rgba(56,189,248,0.10)" stroke="#38BDF8"/>
+    <!-- Calves -->
+    <path d="M446 306 L467 306 L463 384 L449 384 Z" fill="rgba(56,189,248,0.10)" stroke="#38BDF8"/>
+    <path d="M504 306 L483 306 L487 384 L501 384 Z" fill="rgba(56,189,248,0.10)" stroke="#38BDF8"/>
+  </g>
+
+  <!-- Center telemetry divider -->
+  <line x1="320" y1="24" x2="320" y2="396" stroke="rgba(255,255,255,0.08)" stroke-dasharray="4 6"/>
+  <text x="165" y="408" text-anchor="middle" fill="#526075" font-family="monospace" font-size="11" letter-spacing="2">ANTERIOR // SYS-01</text>
+  <text x="475" y="408" text-anchor="middle" fill="#526075" font-family="monospace" font-size="11" letter-spacing="2">POSTERIOR // SYS-02</text>
+</svg>

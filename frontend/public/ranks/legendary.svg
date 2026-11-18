@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="leg-spectral" x1="10" y1="10" x2="110" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDA4AF"/>
+      <stop offset="32%" stop-color="#E11D48"/>
+      <stop offset="68%" stop-color="#C084FC"/>
+      <stop offset="100%" stop-color="#7E22CE"/>
+    </linearGradient>
+    <radialGradient id="leg-aura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#E11D48" stop-opacity="0.34"/>
+      <stop offset="55%" stop-color="#C084FC" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#080A0F" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="leg-core" x1="60" y1="24" x2="60" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF1F2"/>
+      <stop offset="40%" stop-color="#F43F5E"/>
+      <stop offset="100%" stop-color="#A855F7"/>
+    </linearGradient>
+  </defs>
+  <!-- Dual spectral singularity halos -->
+  <circle cx="60" cy="60" r="56" stroke="url(#leg-spectral)" stroke-width="1" stroke-dasharray="10 5" stroke-opacity="0.6"/>
+  <circle cx="60" cy="60" r="50" stroke="rgba(225,29,72,0.55)" stroke-width="1.4"/>
+  <circle cx="60" cy="60" r="48" fill="url(#leg-aura)"/>
+  <!-- 12-facet orbital polygon -->
+  <polygon points="60,8 85,15 105,35 112,60 105,85 85,105 60,112 35,105 15,85 8,60 15,35 35,15" fill="#080A0F" stroke="url(#leg-spectral)" stroke-width="2.4"/>
+  <polygon points="60,17 81,23 97,39 103,60 97,81 81,97 60,103 39,97 23,81 17,60 23,39 39,23" fill="#0F0B16" stroke="rgba(192,132,252,0.4)" stroke-width="1"/>
+  <!-- Outer orbital apex blades -->
+  <polygon points="60,12 66,28 60,34 54,28" fill="#F43F5E"/>
+  <polygon points="60,108 66,92 60,86 54,92" fill="#C084FC"/>
+  <polygon points="12,60 28,54 34,60 28,66" fill="#E11D48"/>
+  <polygon points="108,60 92,54 86,60 92,66" fill="#A855F7"/>
+  <!-- Singularity inner star & luminous core -->
+  <polygon points="60,26 70,50 94,60 70,70 60,94 50,70 26,60 50,50" fill="url(#leg-core)"/>
+  <polygon points="60,38 78,60 60,82 42,60" fill="#080A0F" stroke="#FECDD3" stroke-width="1.2"/>
+  <polygon points="60,47 71,60 60,73 49,60" fill="url(#leg-spectral)"/>
+  <circle cx="60" cy="60" r="4" fill="#FFFFFF"/>
+</svg>

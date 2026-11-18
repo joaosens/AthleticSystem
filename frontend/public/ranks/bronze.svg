@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" fill="none">
+  <defs>
+    <linearGradient id="bronze-rim" x1="18" y1="14" x2="102" y2="106" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F2B880"/>
+      <stop offset="45%" stop-color="#CD7F32"/>
+      <stop offset="100%" stop-color="#6B3A10"/>
+    </linearGradient>
+    <linearGradient id="bronze-facet" x1="60" y1="18" x2="60" y2="102" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#221710"/>
+      <stop offset="100%" stop-color="#080A0F"/>
+    </linearGradient>
+    <linearGradient id="bronze-core" x1="40" y1="42" x2="80" y2="78" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F4C592"/>
+      <stop offset="55%" stop-color="#CD7F32"/>
+      <stop offset="100%" stop-color="#7C4716"/>
+    </linearGradient>
+  </defs>
+  <!-- Tactical chamfered hexagon frame -->
+  <polygon points="60,10 103,35 103,85 60,110 17,85 17,35" fill="#080A0F" stroke="url(#bronze-rim)" stroke-width="2.5"/>
+  <polygon points="60,18 96,39 96,81 60,102 24,81 24,39" fill="url(#bronze-facet)" stroke="rgba(205,127,50,0.42)" stroke-width="1"/>
+  <!-- Corner precision ticks -->
+  <path d="M60 10V18M103 35L96 39M103 85L96 81M60 110V102M17 85L24 81M17 35L24 39" stroke="#F2B880" stroke-width="1.2" stroke-opacity="0.7"/>
+  <!-- Inner hexagonal recess -->
+  <polygon points="60,30 86,45 86,75 60,90 34,75 34,45" fill="#0A0D14" stroke="rgba(242,184,128,0.28)" stroke-width="1"/>
+  <!-- Single precision chevron -->
+  <path d="M41 66L60 44L79 66L72.5 71.5L60 56.5L47.5 71.5L41 66Z" fill="url(#bronze-core)"/>
+  <rect x="57" y="75" width="6" height="6" transform="rotate(45 60 78)" fill="#CD7F32"/>
+</svg>
