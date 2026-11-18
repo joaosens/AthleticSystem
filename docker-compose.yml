@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: athletic_system_postgres
+    environment:
+      POSTGRES_USER: athletic
+      POSTGRES_PASSWORD: athletic
+      POSTGRES_DB: athletic_system
+    ports:
+      - "5432:5432"
+    volumes:
+      - athletic_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U athletic -d athletic_system"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: athletic_system_redis
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  athletic_pgdata:

@@ -22,3 +22,7 @@ dist-ssr/
 # Sistema / IDEs
 .DS_Store
 Thumbs.db
+
+# Banco Local de Desenvolvimento
+*.db
+*.sqlite3

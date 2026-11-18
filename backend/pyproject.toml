@@ -1,0 +1,25 @@
+[project]
+name = "athletic-system-backend"
+version = "1.0.0"
+description = "Backend modular determinístico (FastAPI + SQLAlchemy + Alembic) do Athletic System"
+requires-python = ">=3.12"
+dependencies = [
+  "fastapi>=0.115.0",
+  "uvicorn[standard]>=0.34.0",
+  "pydantic>=2.10.0",
+  "pydantic-settings>=2.7.0",
+  "sqlalchemy>=2.0.38",
+  "alembic>=1.14.0",
+  "psycopg[binary]>=3.2.0",
+  "redis>=5.2.0",
+]
+
+[dependency-groups]
+dev = [
+  "pytest>=8.3.0",
+  "httpx>=0.28.0",
+]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
