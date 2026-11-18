@@ -1777,16 +1777,85 @@ function saveSystemState(state: SystemState): SystemState {
 }
 
 // ============================================================================
-// TANSTACK QUERY HOOKS
+// HTTP API CLIENT + TANSTACK QUERY HOOKS (WITH OFFLINE FALLBACK)
 // ============================================================================
 
 const QUERY_KEY = ["athletic-system-state"] as const;
+const HEALTH_KEY = ["athletic-system-health"] as const;
+
+export interface ApiHealthInfo {
+  status: "ok";
+  database: "postgres" | "sqlite";
+  redis: "connected" | "fallback";
+  algoVersion: string;
+}
+
+class OfflineApiError extends Error {
+  constructor() {
+    super("Backend API offline");
+  }
+}
+
+async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      ...init,
+      headers: {
+        "Content-Type": "application/json",
+        ...(init?.headers ?? {}),
+      },
+    });
+  } catch {
+    throw new OfflineApiError();
+  }
+
+  // Vite returns 502/503/504 when FastAPI upstream is down
+  if (res.status === 502 || res.status === 503 || res.status === 504) {
+    throw new OfflineApiError();
+  }
+
+  if (!res.ok) {
+    const text = await res.text();
+    throw new Error(text || `Erro HTTP ${res.status}`);
+  }
+
+  if (res.status === 204) {
+    return undefined as T;
+  }
+  return (await res.json()) as T;
+}
+
+export function useApiHealth() {
+  return useQuery({
+    queryKey: HEALTH_KEY,
+    queryFn: async (): Promise<ApiHealthInfo | null> => {
+      try {
+        return await apiRequest<ApiHealthInfo>("/api/health");
+      } catch {
+        return null;
+      }
+    },
+    retry: false,
+    refetchInterval: 15000,
+  });
+}
 
 export function useAthleteSystem() {
   return useQuery({
     queryKey: QUERY_KEY,
-    queryFn: () => loadSystemState(),
-    staleTime: Infinity,
+    queryFn: async (): Promise<SystemState> => {
+      try {
+        const remote = await apiRequest<SystemState>("/api/state");
+        return saveSystemState(remote);
+      } catch (err) {
+        if (err instanceof OfflineApiError) {
+          return loadSystemState();
+        }
+        throw err;
+      }
+    },
+    staleTime: 10000,
   });
 }
 
@@ -1798,96 +1867,102 @@ export function useLogSet() {
       weightKg: number;
       reps: number;
     }): Promise<LogSetResult> => {
-      const state = loadSystemState();
-      const exercise = EXERCISE_MAP[input.exerciseId];
-      if (!exercise) throw new Error("Exercício não encontrado no catálogo.");
+      try {
+        return await apiRequest<LogSetResult>("/api/workouts/sets", {
+          method: "POST",
+          body: JSON.stringify(input),
+        });
+      } catch (err) {
+        if (!(err instanceof OfflineApiError)) throw err;
 
-      const today = new Date().toISOString().slice(0, 10);
-      const bestBeforeMap = getBestE1RMByExercise(state.workouts);
-      const previousBestE1RM = bestBeforeMap[input.exerciseId] ?? 0;
+        const state = loadSystemState();
+        const exercise = EXERCISE_MAP[input.exerciseId];
+        if (!exercise) throw new Error("Exercício não encontrado no catálogo.");
 
-      const oldRank = classifyExerciseRank(
-        previousBestE1RM,
-        state.profile.weightKg,
-        state.profile.sex,
-        exercise
-      );
+        const today = new Date().toISOString().slice(0, 10);
+        const bestBeforeMap = getBestE1RMByExercise(state.workouts);
+        const previousBestE1RM = bestBeforeMap[input.exerciseId] ?? 0;
 
-      const newE1RM = calculateE1RM(input.weightKg, input.reps);
-      const isPR = newE1RM > previousBestE1RM;
-      const effectiveBest = Math.max(previousBestE1RM, newE1RM);
-
-      const newRank = classifyExerciseRank(
-        effectiveBest,
-        state.profile.weightKg,
-        state.profile.sex,
-        exercise
-      );
-
-      const rankUp =
-        previousBestE1RM > 0 &&
-        (newRank.tier !== oldRank.tier || newRank.division !== oldRank.division) &&
-        (RANK_META[newRank.tier].order > RANK_META[oldRank.tier].order ||
-          (newRank.tier === oldRank.tier &&
-            newRank.progressPct > oldRank.progressPct));
-
-      const newSet: WorkoutSetEntry = {
-        id: `set-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-        exerciseId: input.exerciseId,
-        weightKg: input.weightKg,
-        reps: input.reps,
-        e1rm: newE1RM,
-        volume: Math.round(input.weightKg * input.reps),
-        createdAt: new Date().toISOString(),
-      };
-
-      const existingToday = state.workouts.find((w) => w.date === today);
-      const sessionNew = !existingToday;
-
-      let updatedWorkouts: WorkoutSession[];
-      if (existingToday) {
-        updatedWorkouts = state.workouts.map((w) =>
-          w.date === today ? { ...w, sets: [...w.sets, newSet] } : w
+        const oldRank = classifyExerciseRank(
+          previousBestE1RM,
+          state.profile.weightKg,
+          state.profile.sex,
+          exercise
         );
-      } else {
-        updatedWorkouts = [
-          ...state.workouts,
-          {
-            id: `w-${Date.now()}`,
-            date: today,
-            label: `Sessão Tática · ${exercise.muscleGroup}`,
-            sets: [newSet],
-          },
-        ];
+
+        const newE1RM = calculateE1RM(input.weightKg, input.reps);
+        const isPR = newE1RM > previousBestE1RM;
+        const effectiveBest = Math.max(previousBestE1RM, newE1RM);
+
+        const newRank = classifyExerciseRank(
+          effectiveBest,
+          state.profile.weightKg,
+          state.profile.sex,
+          exercise
+        );
+
+        const rankUp =
+          previousBestE1RM > 0 &&
+          (newRank.tier !== oldRank.tier || newRank.division !== oldRank.division) &&
+          (RANK_META[newRank.tier].order > RANK_META[oldRank.tier].order ||
+            (newRank.tier === oldRank.tier &&
+              newRank.progressPct > oldRank.progressPct));
+
+        const newSet: WorkoutSetEntry = {
+          id: `set-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          exerciseId: input.exerciseId,
+          weightKg: input.weightKg,
+          reps: input.reps,
+          e1rm: newE1RM,
+          volume: Math.round(input.weightKg * input.reps),
+          createdAt: new Date().toISOString(),
+        };
+
+        const existingToday = state.workouts.find((w) => w.date === today);
+        const sessionNew = !existingToday;
+
+        const updatedWorkouts = existingToday
+          ? state.workouts.map((w) =>
+              w.date === today ? { ...w, sets: [...w.sets, newSet] } : w
+            )
+          : [
+              ...state.workouts,
+              {
+                id: `w-${Date.now()}`,
+                date: today,
+                label: `Sessão Tática · ${exercise.muscleGroup}`,
+                sets: [newSet],
+              },
+            ];
+
+        const xpGained =
+          5 +
+          (sessionNew ? 25 : 0) +
+          (isPR && previousBestE1RM > 0 ? 50 : 0) +
+          (rankUp ? 120 : 0);
+
+        saveSystemState({
+          ...state,
+          workouts: updatedWorkouts,
+          bonusXp: state.bonusXp + (rankUp ? 120 : 0),
+        });
+
+        return {
+          set: newSet,
+          xpGained,
+          isPR,
+          previousBestE1RM,
+          rankUp,
+          oldRank,
+          newRank,
+          sessionNew,
+          exercise,
+        };
       }
-
-      const xpGained =
-        5 +
-        (sessionNew ? 25 : 0) +
-        (isPR && previousBestE1RM > 0 ? 50 : 0) +
-        (rankUp ? 120 : 0);
-
-      const nextState: SystemState = {
-        ...state,
-        workouts: updatedWorkouts,
-        bonusXp: state.bonusXp + (rankUp ? 120 : 0),
-      };
-
-      saveSystemState(nextState);
-      return {
-        set: newSet,
-        xpGained,
-        isPR,
-        previousBestE1RM,
-        rankUp,
-        oldRank,
-        newRank,
-        sessionNew,
-        exercise,
-      };
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: QUERY_KEY });
+      void qc.invalidateQueries({ queryKey: HEALTH_KEY });
     },
   });
 }
@@ -1900,47 +1975,57 @@ export function useCreateGoal() {
       targetE1RM: number;
       weeks: number;
     }): Promise<StrengthGoal> => {
-      const state = loadSystemState();
-      const exercise = EXERCISE_MAP[input.exerciseId];
-      if (!exercise) throw new Error("Exercício inválido.");
+      try {
+        return await apiRequest<StrengthGoal>("/api/goals", {
+          method: "POST",
+          body: JSON.stringify(input),
+        });
+      } catch (err) {
+        if (!(err instanceof OfflineApiError)) throw err;
 
-      const bestMap = getBestE1RMByExercise(state.workouts);
-      const currentE1RM = bestMap[input.exerciseId] ?? Math.round(state.profile.weightKg * 0.6);
-      const currentRank = classifyExerciseRank(
-        currentE1RM,
-        state.profile.weightKg,
-        state.profile.sex,
-        exercise
-      );
+        const state = loadSystemState();
+        const exercise = EXERCISE_MAP[input.exerciseId];
+        if (!exercise) throw new Error("Exercício inválido.");
 
-      const { feasibility, weeklyPctRequired } = evaluateGoalFeasibility(
-        currentE1RM,
-        input.targetE1RM,
-        input.weeks,
-        currentRank.tier
-      );
+        const bestMap = getBestE1RMByExercise(state.workouts);
+        const currentE1RM =
+          bestMap[input.exerciseId] ?? Math.round(state.profile.weightKg * 0.6);
+        const currentRank = classifyExerciseRank(
+          currentE1RM,
+          state.profile.weightKg,
+          state.profile.sex,
+          exercise
+        );
 
-      const goal: StrengthGoal = {
-        id: `g-${Date.now()}`,
-        exerciseId: input.exerciseId,
-        baselineE1RM: currentE1RM,
-        targetE1RM: input.targetE1RM,
-        weeks: input.weeks,
-        createdAt: new Date().toISOString().slice(0, 10),
-        feasibility,
-        weeklyPctRequired,
-        checkpoints: generateGoalCheckpoints(
+        const { feasibility, weeklyPctRequired } = evaluateGoalFeasibility(
           currentE1RM,
           input.targetE1RM,
-          input.weeks
-        ),
-      };
+          input.weeks,
+          currentRank.tier
+        );
 
-      saveSystemState({
-        ...state,
-        goals: [goal, ...state.goals],
-      });
-      return goal;
+        const goal: StrengthGoal = {
+          id: `g-${Date.now()}`,
+          exerciseId: input.exerciseId,
+          baselineE1RM: currentE1RM,
+          targetE1RM: input.targetE1RM,
+          weeks: input.weeks,
+          createdAt: new Date().toISOString().slice(0, 10),
+          feasibility,
+          weeklyPctRequired,
+          checkpoints: generateGoalCheckpoints(
+            currentE1RM,
+            input.targetE1RM,
+            input.weeks
+          ),
+        };
+
+        saveSystemState({
+          ...state,
+          goals: [goal, ...state.goals],
+        });
+        return goal;
+      }
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: QUERY_KEY });
@@ -1952,11 +2037,16 @@ export function useDeleteGoal() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (goalId: string) => {
-      const state = loadSystemState();
-      saveSystemState({
-        ...state,
-        goals: state.goals.filter((g) => g.id !== goalId),
-      });
+      try {
+        await apiRequest<void>(`/api/goals/${goalId}`, { method: "DELETE" });
+      } catch (err) {
+        if (!(err instanceof OfflineApiError)) throw err;
+        const state = loadSystemState();
+        saveSystemState({
+          ...state,
+          goals: state.goals.filter((g) => g.id !== goalId),
+        });
+      }
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: QUERY_KEY });
@@ -1973,46 +2063,55 @@ export function useSubmitCheckin() {
       sessionsCompleted: number;
       recoveryScore: 1 | 2 | 3 | 4 | 5;
     }): Promise<WeeklyCheckin> => {
-      const state = loadSystemState();
-      const updatedProfile: AthleteProfile = {
-        ...state.profile,
-        weightKg: input.weightKg,
-      };
-      const nutrition = calculateNutritionPlan(updatedProfile);
-      const alerts = detectSystemAlerts(state, nutrition);
-      const hasPlateau = alerts.some(
-        (a) => a.tag === "DESACELERAÇÃO DETECTADA"
-      );
+      try {
+        return await apiRequest<WeeklyCheckin>("/api/checkins", {
+          method: "POST",
+          body: JSON.stringify(input),
+        });
+      } catch (err) {
+        if (!(err instanceof OfflineApiError)) throw err;
 
-      const { verdictLines, suggestedCalorieDelta } = evaluateCheckinVerdict(
-        state.checkins,
-        input.weightKg,
-        input.avgDailyCalories,
-        input.sessionsCompleted,
-        input.recoveryScore,
-        updatedProfile,
-        nutrition,
-        hasPlateau
-      );
+        const state = loadSystemState();
+        const updatedProfile: AthleteProfile = {
+          ...state.profile,
+          weightKg: input.weightKg,
+        };
+        const nutrition = calculateNutritionPlan(updatedProfile);
+        const alerts = detectSystemAlerts(state, nutrition);
+        const hasPlateau = alerts.some(
+          (a) => a.tag === "DESACELERAÇÃO DETECTADA"
+        );
 
-      const checkin: WeeklyCheckin = {
-        id: `c-${Date.now()}`,
-        date: new Date().toISOString().slice(0, 10),
-        weightKg: input.weightKg,
-        avgDailyCalories: input.avgDailyCalories,
-        sessionsCompleted: input.sessionsCompleted,
-        recoveryScore: input.recoveryScore,
-        verdictLines,
-        suggestedCalorieDelta,
-      };
+        const { verdictLines, suggestedCalorieDelta } = evaluateCheckinVerdict(
+          state.checkins,
+          input.weightKg,
+          input.avgDailyCalories,
+          input.sessionsCompleted,
+          input.recoveryScore,
+          updatedProfile,
+          nutrition,
+          hasPlateau
+        );
 
-      saveSystemState({
-        ...state,
-        profile: updatedProfile,
-        checkins: [...state.checkins, checkin],
-      });
+        const checkin: WeeklyCheckin = {
+          id: `c-${Date.now()}`,
+          date: new Date().toISOString().slice(0, 10),
+          weightKg: input.weightKg,
+          avgDailyCalories: input.avgDailyCalories,
+          sessionsCompleted: input.sessionsCompleted,
+          recoveryScore: input.recoveryScore,
+          verdictLines,
+          suggestedCalorieDelta,
+        };
 
-      return checkin;
+        saveSystemState({
+          ...state,
+          profile: updatedProfile,
+          checkins: [...state.checkins, checkin],
+        });
+
+        return checkin;
+      }
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: QUERY_KEY });
@@ -2024,10 +2123,18 @@ export function useUpdateProfile() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (patch: Partial<AthleteProfile>): Promise<AthleteProfile> => {
-      const state = loadSystemState();
-      const updated: AthleteProfile = { ...state.profile, ...patch };
-      saveSystemState({ ...state, profile: updated });
-      return updated;
+      try {
+        return await apiRequest<AthleteProfile>("/api/athlete/profile", {
+          method: "PATCH",
+          body: JSON.stringify(patch),
+        });
+      } catch (err) {
+        if (!(err instanceof OfflineApiError)) throw err;
+        const state = loadSystemState();
+        const updated: AthleteProfile = { ...state.profile, ...patch };
+        saveSystemState({ ...state, profile: updated });
+        return updated;
+      }
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: QUERY_KEY });
@@ -2039,8 +2146,16 @@ export function useResetDemo() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: async (): Promise<SystemState> => {
-      const seeded = buildInitialSeedState();
-      return saveSystemState(seeded);
+      try {
+        const remote = await apiRequest<SystemState>("/api/system/reset-demo", {
+          method: "POST",
+        });
+        return saveSystemState(remote);
+      } catch (err) {
+        if (!(err instanceof OfflineApiError)) throw err;
+        const seeded = buildInitialSeedState();
+        return saveSystemState(seeded);
+      }
     },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: QUERY_KEY });

@@ -11,6 +11,7 @@ import {
 import {
   calculateOverallAthleteRank,
   calculateTotalXpAndLevel,
+  useApiHealth,
   useAthleteSystem,
   useUpdateProfile,
   type ShareCardPayload,
@@ -47,6 +48,7 @@ export function App() {
   const [sharePayload, setSharePayload] = useState<ShareCardPayload | null>(null);
 
   const { data: state } = useAthleteSystem();
+  const { data: health } = useApiHealth();
   const updateProfile = useUpdateProfile();
 
   const overallRank = useMemo(() => {
@@ -161,10 +163,17 @@ export function App() {
             </div>
 
             <div className="hidden items-center gap-2 lg:flex">
-              <span className="h-2 w-2 rounded-full bg-[#38BDF8]" />
+              <span
+                className="h-2 w-2 rounded-full"
+                style={{
+                  backgroundColor: health ? "#10B981" : "#F59E0B",
+                }}
+              />
               <span className="font-mono text-[11px] tracking-[0.08em] text-[#94A3B8] uppercase">
-                MOTOR DETERMINÍSTICO ATIVO ·{" "}
-                {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
+                {health
+                  ? `API ONLINE // ENGINE v${health.algoVersion} (${health.database.toUpperCase()})`
+                  : "MODO LOCAL // OFFLINE"}{" "}
+                · {NAV_ITEMS.find((n) => n.id === activeTab)?.label}
               </span>
             </div>
 
