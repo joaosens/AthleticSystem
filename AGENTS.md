@@ -16,6 +16,7 @@ Antes de executar tarefas especializadas, carregue obrigatoriamente a skill corr
 | Domínio da Tarefa | Arquivo de Skill | Quando Carregar |
 | :--- | :--- | :--- |
 | **Identidade Visual "Obsidian HUD", Tokens, Tom de Voz, Recharts & UI/UX** | `.agents/skills/design-system.md` | Sempre que criar ou editar telas, componentes React, estilos Tailwind/CSS, gráficos Recharts, textos de interface (*microcopy*) ou cards compartilháveis. |
+| **Fórmulas Fisiológicas, $e1RM$, Coeficientes de Rank, XP & Progressão** | `.agents/skills/domain-engines-math.md` | Sempre que implementar ou alterar cálculos de BMR/TDEE, $e1RM$, força relativa, Ranks `Bronze → Lendário`, metas, checkpoints ou detecção de desaceleração. |
 
 > **Regra de Escalabilidade de Contexto:** Novas especificações densas de domínio (ex: fórmulas matemáticas e coeficientes dos *Engines* fisiológicos) devem ser criadas em `.agents/skills/` e registradas nesta tabela, mantendo o `AGENTS.md` enxuto e direto.
 
