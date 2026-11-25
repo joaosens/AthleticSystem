@@ -31,6 +31,15 @@ class Settings(BaseSettings):
 
     database_url: str = os.getenv("DATABASE_URL", "")
     redis_url: str = os.getenv("REDIS_URL", "redis://127.0.0.1:6379/0")
+    cors_origins: str = "http://127.0.0.1:5173,http://localhost:5173"
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [
+            origin.strip()
+            for origin in self.cors_origins.split(",")
+            if origin.strip()
+        ]
 
     @property
     def effective_database_url(self) -> str:

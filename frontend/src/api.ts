@@ -1782,6 +1782,8 @@ function saveSystemState(state: SystemState): SystemState {
 
 const QUERY_KEY = ["athletic-system-state"] as const;
 const HEALTH_KEY = ["athletic-system-health"] as const;
+const configuredApiBaseUrl = import.meta.env.VITE_API_BASE_URL?.trim().replace(/\/+$/, "");
+const API_BASE_URL = configuredApiBaseUrl || (import.meta.env.DEV ? "" : null);
 
 export interface ApiHealthInfo {
   status: "ok";
@@ -1797,9 +1799,13 @@ class OfflineApiError extends Error {
 }
 
 async function apiRequest<T>(path: string, init?: RequestInit): Promise<T> {
+  if (API_BASE_URL === null) {
+    throw new OfflineApiError();
+  }
+
   let res: Response;
   try {
-    res = await fetch(path, {
+    res = await fetch(`${API_BASE_URL}${path}`, {
       ...init,
       headers: {
         "Content-Type": "application/json",

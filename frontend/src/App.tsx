@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { lazy, Suspense, useMemo, useState } from "react";
 import {
   Activity,
   ClipboardCheck,
@@ -21,11 +21,22 @@ import {
   SystemNotification,
   type SystemToastData,
 } from "./components/SystemNotification";
-import { CheckinPage } from "./pages/CheckinPage";
-import { DashboardPage } from "./pages/DashboardPage";
-import { GoalsPage } from "./pages/GoalsPage";
-import { ProfilePage } from "./pages/ProfilePage";
-import { WorkoutPage } from "./pages/WorkoutPage";
+
+const CheckinPage = lazy(() =>
+  import("./pages/CheckinPage").then((module) => ({ default: module.CheckinPage }))
+);
+const DashboardPage = lazy(() =>
+  import("./pages/DashboardPage").then((module) => ({ default: module.DashboardPage }))
+);
+const GoalsPage = lazy(() =>
+  import("./pages/GoalsPage").then((module) => ({ default: module.GoalsPage }))
+);
+const ProfilePage = lazy(() =>
+  import("./pages/ProfilePage").then((module) => ({ default: module.ProfilePage }))
+);
+const WorkoutPage = lazy(() =>
+  import("./pages/WorkoutPage").then((module) => ({ default: module.WorkoutPage }))
+);
 
 type AppTab = "dashboard" | "workout" | "goals" | "checkin" | "profile";
 
@@ -47,7 +58,8 @@ export function App() {
   const [toast, setToast] = useState<SystemToastData | null>(null);
   const [sharePayload, setSharePayload] = useState<ShareCardPayload | null>(null);
 
-  const { data: state } = useAthleteSystem();
+  const athleteQuery = useAthleteSystem();
+  const { data: state } = athleteQuery;
   const { data: health } = useApiHealth();
   const updateProfile = useUpdateProfile();
 
@@ -63,8 +75,36 @@ export function App() {
 
   if (!state || !overallRank || !xpInfo) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#080A0F] font-mono text-xs text-[#38BDF8]">
-        INICIALIZANDO TELEMETRIA DO SISTEMA...
+      <div className="flex min-h-screen items-center justify-center bg-[#080A0F] px-5 text-[#F4F7FB]">
+        <section className="w-full max-w-md rounded-xl border border-white/[0.08] bg-[#10141D] p-6 text-center">
+          <img src="/favicon.svg" alt="" className="mx-auto h-10 w-10" />
+          <p className="mt-5 font-mono text-[11px] tracking-[0.12em] text-[#38BDF8]">
+            {athleteQuery.isError ? "FALHA DE TELEMETRIA" : "SISTEMA ATLÉTICO"}
+          </p>
+          <h1 className="mt-2 font-display text-lg font-semibold">
+            {athleteQuery.isError
+              ? "Não foi possível carregar os dados"
+              : "Inicializando telemetria"}
+          </h1>
+          <p className="mt-2 text-sm leading-relaxed text-[#94A3B8]">
+            {athleteQuery.isError
+              ? "Verifique a disponibilidade da API e tente novamente."
+              : "Sincronizando perfil, histórico e métricas de performance."}
+          </p>
+          {athleteQuery.isError ? (
+            <button
+              type="button"
+              onClick={() => void athleteQuery.refetch()}
+              className="hud-transition mt-5 min-h-[44px] rounded-lg border border-[#38BDF8]/40 bg-[#38BDF8]/10 px-4 text-sm font-medium text-[#F4F7FB] hover:bg-[#38BDF8]/20"
+            >
+              Tentar novamente
+            </button>
+          ) : (
+            <div className="mx-auto mt-5 h-1 w-40 overflow-hidden rounded-full bg-white/[0.06]">
+              <div className="h-full w-1/2 animate-pulse rounded-full bg-[#38BDF8]" />
+            </div>
+          )}
+        </section>
       </div>
     );
   }
@@ -103,6 +143,7 @@ export function App() {
                   key={item.id}
                   type="button"
                   onClick={() => setActiveTab(item.id)}
+                  aria-current={active ? "page" : undefined}
                   className={`hud-transition flex min-h-[44px] w-full items-center gap-3 rounded-[10px] border px-3 py-2 text-left text-sm font-medium ${
                     active
                       ? "border-[#38BDF8]/40 bg-[#38BDF8]/12 text-[#F4F7FB]"
@@ -222,29 +263,37 @@ export function App() {
         </header>
 
         <main className="mx-auto max-w-6xl px-4 py-5 sm:px-6">
-          {activeTab === "dashboard" && (
-            <DashboardPage
-              state={state}
-              onOpenShare={setSharePayload}
-              onNavigate={setActiveTab}
-            />
-          )}
-          {activeTab === "workout" && (
-            <WorkoutPage state={state} onNotify={setToast} />
-          )}
-          {activeTab === "goals" && (
-            <GoalsPage state={state} onNotify={setToast} />
-          )}
-          {activeTab === "checkin" && (
-            <CheckinPage state={state} onNotify={setToast} />
-          )}
-          {activeTab === "profile" && (
-            <ProfilePage
-              state={state}
-              onNotify={setToast}
-              onOpenShare={setSharePayload}
-            />
-          )}
+          <Suspense
+            fallback={
+              <div className="hud-card flex min-h-40 items-center justify-center p-5 font-mono text-[11px] tracking-[0.08em] text-[#38BDF8]">
+                CARREGANDO MÓDULO...
+              </div>
+            }
+          >
+            {activeTab === "dashboard" && (
+              <DashboardPage
+                state={state}
+                onOpenShare={setSharePayload}
+                onNavigate={setActiveTab}
+              />
+            )}
+            {activeTab === "workout" && (
+              <WorkoutPage state={state} onNotify={setToast} />
+            )}
+            {activeTab === "goals" && (
+              <GoalsPage state={state} onNotify={setToast} />
+            )}
+            {activeTab === "checkin" && (
+              <CheckinPage state={state} onNotify={setToast} />
+            )}
+            {activeTab === "profile" && (
+              <ProfilePage
+                state={state}
+                onNotify={setToast}
+                onOpenShare={setSharePayload}
+              />
+            )}
+          </Suspense>
         </main>
       </div>
 
@@ -262,6 +311,7 @@ export function App() {
               key={item.id}
               type="button"
               onClick={() => setActiveTab(item.id)}
+              aria-current={active ? "page" : undefined}
               className={`flex min-h-[58px] flex-col items-center justify-center gap-1 px-1 py-1.5 font-mono text-[10px] ${
                 active ? "text-[#38BDF8]" : "text-[#94A3B8]"
               }`}
